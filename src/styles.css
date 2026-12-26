@@ -315,7 +315,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .brand {
@@ -464,6 +465,38 @@ body {
   background: color-mix(in srgb, var(--removed) 14%, transparent);
 }
 
+/* Secondary desktop toolbar button */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-inline-size: 24px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-header);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .btn-secondary:hover {
+    background: var(--bg-seg-active);
+    border-color: var(--border-strong);
+  }
+}
+
+.btn-secondary:active {
+  transform: translateY(0.5px);
+}
+
 /* Primary desktop action button */
 .btn-primary {
   display: inline-flex;
@@ -520,7 +553,7 @@ body {
 }
 
 /* Focus rings */
-:is(.seg-btn, .btn-primary, .pane-btn, .filter-clear, .inspector-row):focus-visible {
+:is(.seg-btn, .btn-secondary, .btn-primary, .pane-btn, .filter-clear, .inspector-row):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
   z-index: 2;
@@ -532,6 +565,7 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .seg-btn,
+  .btn-secondary,
   .btn-primary,
   .pane-btn,
   .splitter {

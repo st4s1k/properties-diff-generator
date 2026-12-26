@@ -50,6 +50,7 @@ const btnImportCurrent = document.getElementById("btn-import-current") as HTMLBu
 const btnClearCurrent = document.getElementById("btn-clear-current") as HTMLButtonElement;
 const btnImportNew = document.getElementById("btn-import-new") as HTMLButtonElement;
 const btnClearNew = document.getElementById("btn-clear-new") as HTMLButtonElement;
+const btnSwap = document.getElementById("btn-swap") as HTMLButtonElement;
 const btnGenerate = document.getElementById("btn-generate") as HTMLButtonElement;
 const btnCopyDiff = document.getElementById("btn-copy-diff") as HTMLButtonElement;
 const btnSaveDiff = document.getElementById("btn-save-diff") as HTMLButtonElement;
@@ -620,6 +621,30 @@ async function copyDiff(): Promise<void> {
   }
 }
 
+async function swapPanes(): Promise<void> {
+  window.clearTimeout(generateTimer);
+
+  const prevCurrentPath = currentPath;
+  currentPath = newPath;
+  newPath = prevCurrentPath;
+
+  const prevCurrentText = currentEditor.value;
+  currentEditor.value = newEditor.value;
+  newEditor.value = prevCurrentText;
+
+  setPathDisplay(currentPathEl, currentPath);
+  setPathDisplay(newPathEl, newPath);
+  syncEditorGutter(currentEditor, gutterCurrent);
+  syncEditorGutter(newEditor, gutterNew);
+
+  if (currentEditor.value.trim() || newEditor.value.trim()) {
+    await runGenerate(true);
+  } else {
+    scheduleSaveSession();
+  }
+  showFeedback("Swapped");
+}
+
 function setupPaneSplitters(): void {
   const resetColumns = () => {
     workspaceEl.style.setProperty("--col-1", "1fr");
@@ -821,6 +846,7 @@ async function init(): Promise<void> {
     void runGenerate(true);
   });
 
+  btnSwap.addEventListener("click", () => void swapPanes());
   btnGenerate.addEventListener("click", () => void runGenerate(false));
   btnCopyDiff.addEventListener("click", () => void copyDiff());
   btnSaveDiff.addEventListener("click", () => void saveDiffFile());
@@ -873,6 +899,9 @@ async function init(): Promise<void> {
     } else if (key === "o") {
       event.preventDefault();
       void importFile(event.shiftKey ? "new" : "current");
+    } else if (event.shiftKey && key === "x") {
+      event.preventDefault();
+      void swapPanes();
     } else if (event.key === "1") {
       event.preventDefault();
       applyViewMode("inspector");

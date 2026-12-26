@@ -1,3 +1,5 @@
+<p align="center"><img src="src-tauri/icons/128x128@2x.png" width="84" alt="Properties Diff Generator icon"></p>
+
 <h1 align="center">Properties Diff Generator</h1>
 
 <p align="center">
@@ -34,6 +36,7 @@
 
 - **Java `.properties` parser in Rust** — handles `=`/`:`/space delimiters, comments (`#`, `!`), multiline continuations, `\uXXXX` escapes, UTF-8, and ISO-8859-1 fallback.
 - **Focused diff toggles** — outputs missing (`Added`) keys by default, with one-click `Changed` and `Removed` toggles.
+- **One-click Swap (`⇄`)** — flip `CURRENT` and `NEW` to generate inverse diffs, rollback patches, or spot two-way env drift.
 - **Docked 3-pane workspace** — `CURRENT`, `NEW`, and `DIFF` panes with synchronized line-number gutters and draggable splitters (double-click a splitter to reset).
 - **Inspector & editable Raw output** — switch between the structured diff table (inline substring highlights, live filter, click any row to copy) and an editable `.properties` buffer.
 - **Fast file workflow** — drag-and-drop files onto panes, native Open/Save dialogs, and automatic session persistence across restarts.
@@ -41,17 +44,18 @@
 
 ## Download
 
-Grab the latest prebuilt installer or package from [GitHub Releases](https://github.com/st4s1k/properties-diff-generator/releases/latest):
+**No installers** — download and run out of the box from [GitHub Releases](https://github.com/st4s1k/properties-diff-generator/releases/latest):
 
-- **macOS** — Apple Silicon (`aarch64`) & Intel (`x86_64`)
-- **Windows** — x64 installer
-- **Linux** — `.deb` / `.rpm` / AppImage
+- **Windows:** `properties-diff-generator-windows-x64.exe` (standalone portable `.exe`)
+- **macOS:** `properties-diff-generator-macos-arm64.zip` (Apple Silicon) / `properties-diff-generator-macos-x64.zip` (Intel) — unzip and run `Properties Diff Generator.app`
+- **Linux:** `properties-diff-generator-linux-x64.AppImage` (`chmod +x` and run)
 
 ## Keyboard Shortcuts
 
 | Action | macOS | Windows / Linux |
 | --- | --- | --- |
 | Generate diff | `⌘↵` | `Ctrl+Enter` |
+| Swap Current and New | `⇧⌘X` | `Ctrl+Shift+X` |
 | Open Current file | `⌘O` | `Ctrl+O` |
 | Open New file | `⇧⌘O` | `Ctrl+Shift+O` |
 | Save diff as `.properties` | `⌘S` | `Ctrl+S` |
