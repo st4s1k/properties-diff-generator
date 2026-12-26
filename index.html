@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("theme-preference");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          document.documentElement.dataset.theme = savedTheme;
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.setAttribute("content", savedTheme);
+        }
+      } catch {}
+    </script>
+    <title>Properties Diff</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header
+        class="topbar"
+        id="app-toolbar"
+        role="toolbar"
+        focusgroup="toolbar wrap"
+        aria-label="Application toolbar"
+      >
+        <div class="topbar-left">
+          <div class="brand">
+            <span class="brand-glyph" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                <rect x="1.25" y="1.75" width="13.5" height="12.5" rx="2.25" stroke="currentColor" stroke-width="1.3" />
+                <line x1="8" y1="2.25" x2="8" y2="13.75" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.55" />
+                <path d="M3.5 5.5H6M3.5 8.25H5.25M3.5 11H6" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" stroke-opacity="0.7" />
+                <path d="M10 5.5H12.5M11.25 4.25V6.75M10 9.5H12.5M10 11.5H11.75" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" />
+              </svg>
+            </span>
+            <h1 class="brand-title">Properties Diff</h1>
+          </div>
+
+          <span class="v-sep" role="separator" aria-orientation="vertical"></span>
+
+          <div class="seg-control" id="theme-group" role="group" aria-label="Color theme">
+            <button
+              type="button"
+              id="btn-theme-system"
+              class="seg-btn"
+              data-theme-value="system"
+              aria-pressed="true"
+              title="Follow system theme"
+            >
+              Auto
+            </button>
+            <button
+              type="button"
+              id="btn-theme-dark"
+              class="seg-btn"
+              data-theme-value="dark"
+              aria-pressed="false"
+              title="Dark theme"
+            >
+              Dark
+            </button>
+            <button
+              type="button"
+              id="btn-theme-light"
+              class="seg-btn"
+              data-theme-value="light"
+              aria-pressed="false"
+              title="Light theme"
+            >
+              Light
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="seg-control cat-group" id="category-group" role="group" aria-label="Diff categories">
+            <button
+              type="button"
+              id="toggle-added"
+              class="seg-btn cat-btn cat-added"
+              aria-pressed="true"
+              title="Include keys added in New"
+            >
+              <span class="status-dot dot-added" aria-hidden="true"></span>
+              <span class="cat-label">Added</span>
+              <span class="cat-badge" id="count-added">+0</span>
+            </button>
+            <button
+              type="button"
+              id="toggle-changed"
+              class="seg-btn cat-btn cat-changed"
+              aria-pressed="false"
+              title="Include keys with changed values"
+            >
+              <span class="status-dot dot-changed" aria-hidden="true"></span>
+              <span class="cat-label">Changed</span>
+              <span class="cat-badge" id="count-changed">~0</span>
+            </button>
+            <button
+              type="button"
+              id="toggle-removed"
+              class="seg-btn cat-btn cat-removed"
+              aria-pressed="false"
+              title="Include keys removed from Current"
+            >
+              <span class="status-dot dot-removed" aria-hidden="true"></span>
+              <span class="cat-label">Removed</span>
+              <span class="cat-badge" id="count-removed">−0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button
+            type="button"
+            id="btn-generate"
+            class="btn-primary"
+            title="Compute diff properties (⌘↵)"
+          >
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M2.5 1.75L9.75 6L2.5 10.25V1.75Z" fill="currentColor" />
+            </svg>
+            <span>Generate</span>
+            <kbd class="kbd kbd-on-primary" data-shortcut="⌘↵">⌘↵</kbd>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace" id="workspace">
+        <section class="pane" id="pane-current" aria-labelledby="heading-current">
+          <div class="pane-header">
+            <div class="pane-meta">
+              <h2 class="pane-title" id="heading-current">CURRENT</h2>
+              <span class="count-badge" id="badge-current" title="Parsed property keys">0</span>
+              <span class="file-chip is-buffer" id="path-current" title="Unsaved in-memory buffer">Buffer</span>
+            </div>
+            <div
+              class="pane-actions"
+              role="toolbar"
+              focusgroup="toolbar wrap"
+              aria-label="Current pane actions"
+            >
+              <button
+                type="button"
+                id="btn-import-current"
+                class="pane-btn"
+                title="Open current .properties file (⌘O)"
+              >
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2 4.25C2 3.56 2.56 3 3.25 3H6.3L7.7 4.5H12.75C13.44 4.5 14 5.06 14 5.75V11.75C14 12.44 13.44 13 12.75 13H3.25C2.56 13 2 12.44 2 11.75V4.25Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                </svg>
+                <span>Open…</span>
+              </button>
+              <button
+                type="button"
+                id="btn-clear-current"
+                class="pane-btn pane-btn-muted"
+                title="Clear current buffer"
+              >
+                <svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                </svg>
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-surface">
+            <div class="gutter" aria-hidden="true">
+              <div class="gutter-lines" id="gutter-current">1</div>
+            </div>
+            <textarea
+              id="editor-current"
+              class="editor scroller"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              wrap="off"
+              placeholder="# Baseline .properties&#10;server.port=8080&#10;db.url=jdbc:postgresql://localhost:5432/app&#10;logging.level.root=INFO"
+              aria-label="Current properties content"
+            ></textarea>
+            <div class="drop-overlay" aria-hidden="true">
+              <span class="drop-label">Drop file into CURRENT</span>
+            </div>
+          </div>
+        </section>
+
+        <div
+          class="splitter"
+          id="splitter-1"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize Current and New panes"
+          title="Drag to resize · Double-click to reset"
+        ></div>
+
+        <section class="pane" id="pane-new" aria-labelledby="heading-new">
+          <div class="pane-header">
+            <div class="pane-meta">
+              <h2 class="pane-title" id="heading-new">NEW</h2>
+              <span class="count-badge" id="badge-new" title="Parsed property keys">0</span>
+              <span class="file-chip is-buffer" id="path-new" title="Unsaved in-memory buffer">Buffer</span>
+            </div>
+            <div
+              class="pane-actions"
+              role="toolbar"
+              focusgroup="toolbar wrap"
+              aria-label="New pane actions"
+            >
+              <button
+                type="button"
+                id="btn-import-new"
+                class="pane-btn"
+                title="Open new .properties file (⇧⌘O)"
+              >
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2 4.25C2 3.56 2.56 3 3.25 3H6.3L7.7 4.5H12.75C13.44 4.5 14 5.06 14 5.75V11.75C14 12.44 13.44 13 12.75 13H3.25C2.56 13 2 12.44 2 11.75V4.25Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                </svg>
+                <span>Open…</span>
+              </button>
+              <button
+                type="button"
+                id="btn-clear-new"
+                class="pane-btn pane-btn-muted"
+                title="Clear new buffer"
+              >
+                <svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                </svg>
+                <span>Clear</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-surface">
+            <div class="gutter" aria-hidden="true">
+              <div class="gutter-lines" id="gutter-new">1</div>
+            </div>
+            <textarea
+              id="editor-new"
+              class="editor scroller"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              wrap="off"
+              placeholder="# Target .properties&#10;server.port=8443&#10;db.url=jdbc:postgresql://localhost:5432/app&#10;cache.redis.enabled=true"
+              aria-label="New properties content"
+            ></textarea>
+            <div class="drop-overlay" aria-hidden="true">
+              <span class="drop-label">Drop file into NEW</span>
+            </div>
+          </div>
+        </section>
+
+        <div
+          class="splitter"
+          id="splitter-2"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize New and Diff panes"
+          title="Drag to resize · Double-click to reset"
+        ></div>
+
+        <section class="pane pane-diff" id="pane-diff" aria-labelledby="heading-diff">
+          <div class="pane-header">
+            <div class="pane-meta">
+              <h2 class="pane-title" id="heading-diff">DIFF</h2>
+              <span class="count-badge count-badge-accent" id="badge-diff" title="Output diff entries">0</span>
+            </div>
+            <div
+              class="pane-actions"
+              role="toolbar"
+              focusgroup="toolbar wrap"
+              aria-label="Diff view and export actions"
+            >
+              <div class="seg-control seg-control-xs" role="group" aria-label="Diff view mode">
+                <button
+                  type="button"
+                  id="btn-view-inspector"
+                  class="seg-btn"
+                  aria-pressed="true"
+                  title="Structured key-value inspector (⌘1)"
+                >
+                  Inspector
+                </button>
+                <button
+                  type="button"
+                  id="btn-view-raw"
+                  class="seg-btn"
+                  aria-pressed="false"
+                  title="Editable raw .properties output (⌘2)"
+                >
+                  Raw
+                </button>
+              </div>
+
+              <span class="v-sep v-sep-sm" role="separator" aria-orientation="vertical"></span>
+
+              <button
+                type="button"
+                id="btn-copy-diff"
+                class="pane-btn"
+                title="Copy diff output to clipboard"
+              >
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="5.25" y="5.25" width="8.25" height="8.25" rx="1.5" stroke="currentColor" stroke-width="1.3" />
+                  <path d="M10.5 3.25H3.75C3.06 3.25 2.5 3.81 2.5 4.5V11.25" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+                </svg>
+                <span>Copy</span>
+              </button>
+              <button
+                type="button"
+                id="btn-save-diff"
+                class="pane-btn"
+                title="Save diff as .properties file (⌘S)"
+              >
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 2.75H10.8L13.25 5.2V12.5C13.25 12.91 12.91 13.25 12.5 13.25H3.5C3.09 13.25 2.75 12.91 2.75 12.5V3C2.75 2.86 2.86 2.75 3 2.75Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" />
+                  <path d="M5.25 2.75V6.25H10.5V2.75M5 13.25V9.25H11V13.25" stroke="currentColor" stroke-width="1.2" />
+                </svg>
+                <span>Save As…</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pane-subbar">
+            <div class="filter-box" id="subbar-inspector">
+              <svg class="filter-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.35" />
+                <path d="M10.5 10.5L13.75 13.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" />
+              </svg>
+              <input
+                type="search"
+                id="diff-filter"
+                class="filter-input"
+                placeholder="Filter keys or values…"
+                aria-label="Filter diff keys or values"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+              <span class="filter-count" id="filter-count" hidden></span>
+              <button
+                type="button"
+                id="btn-clear-filter"
+                class="filter-clear"
+                aria-label="Clear filter"
+                title="Clear filter (Esc)"
+                hidden
+              >
+                ×
+              </button>
+              <kbd class="kbd kbd-subtle" id="kbd-filter" data-shortcut="⌘F">⌘F</kbd>
+            </div>
+
+            <div class="raw-subbar-info" id="subbar-raw" hidden>
+              <span class="raw-hint" id="diff-mode-hint">Editable .properties output</span>
+            </div>
+
+            <span class="status-toast" id="status-feedback" role="status" aria-live="polite"></span>
+          </div>
+
+          <div class="inspector-surface scroller" id="view-inspector">
+            <table class="inspector-table" id="inspector-table" aria-label="Diff entries" hidden>
+              <thead>
+                <tr>
+                  <th scope="col" class="col-status" aria-label="Change type">±</th>
+                  <th scope="col" class="col-key">Key</th>
+                  <th scope="col" class="col-value">Value</th>
+                </tr>
+              </thead>
+              <tbody id="inspector-tbody"></tbody>
+            </table>
+
+            <div class="empty-state" id="inspector-empty">
+              <div class="empty-glyph" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.4" />
+                  <line x1="12" y1="4.5" x2="12" y2="19.5" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2" />
+                  <path d="M6 9H9.5M6 12.5H8.5M14.5 9H18M14.5 12.5H17" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
+                </svg>
+              </div>
+              <p class="empty-title" id="empty-title">Press <kbd data-shortcut="⌘↵">⌘↵</kbd> to compare</p>
+              <p class="empty-sub" id="empty-sub">Click any row in Inspector to copy its formatted property line</p>
+            </div>
+          </div>
+
+          <div class="editor-surface" id="view-raw" hidden>
+            <div class="gutter" aria-hidden="true">
+              <div class="gutter-lines" id="gutter-diff">1</div>
+            </div>
+            <textarea
+              id="editor-diff"
+              class="editor scroller"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              wrap="off"
+              placeholder="# Generated diff .properties output"
+              aria-label="Raw generated diff properties"
+            ></textarea>
+          </div>
+        </section>
+      </main>
+
+      <footer class="statusbar">
+        <div class="statusbar-left">
+          <span class="status-led" id="status-led" aria-hidden="true"></span>
+          <div class="status-summary" id="status-summary" role="status" aria-live="polite">
+            0 current · 0 new · +0 added · ~0 changed · −0 removed
+          </div>
+        </div>
+        <div class="statusbar-right">
+          <span class="status-meta">Java .properties · UTF-8</span>
+          <span class="status-divider" aria-hidden="true"></span>
+          <div class="status-shortcuts" aria-hidden="true">
+            <span><kbd data-shortcut="⌘O">⌘O</kbd> Open</span>
+            <span><kbd data-shortcut="⌘↵">⌘↵</kbd> Generate</span>
+            <span><kbd data-shortcut="⌘S">⌘S</kbd> Save</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
