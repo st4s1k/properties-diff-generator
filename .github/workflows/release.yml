@@ -160,11 +160,47 @@ jobs:
           echo "name=Properties Diff Generator ${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        id: gh_release
+        uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ steps.release.outputs.tag }}
           name: ${{ steps.release.outputs.name }}
           generate_release_notes: true
           fail_on_unmatched_files: true
+          overwrite_files: true
           files: release-assets/*
+
+      - name: Prune stale release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ steps.gh_release.outputs.id }}
+        run: |
+          ASSETS_TSV="$(
+            gh api --paginate "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets" \
+              --jq '.[] | "\(.id)\t\(.name)"'
+          )"
+
+          while IFS=$'\t' read -r asset_id asset_name; do
+            [ -n "$asset_id" ] || continue
+            if [ ! -f "release-assets/${asset_name}" ]; then
+              echo "Removing stale release asset: ${asset_name} (id=${asset_id})"
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}" </dev/null
+            fi
+          done <<< "$ASSETS_TSV"
+
+          FINAL_ASSETS="$(
+            gh api --paginate "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets" \
+              --jq '.[].name' | LC_ALL=C sort
+          )"
+          EXPECTED_ASSETS="$(ls -1 release-assets | LC_ALL=C sort)"
+
+          echo "Published release assets:"
+          printf '%s\n' "$FINAL_ASSETS"
+
+          if [ "$FINAL_ASSETS" != "$EXPECTED_ASSETS" ]; then
+            echo "Release assets mismatch! Expected:" >&2
+            printf '%s\n' "$EXPECTED_ASSETS" >&2
+            exit 1
+          fi
